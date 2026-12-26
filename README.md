@@ -538,4 +538,6 @@ versioned provenance artifacts.
 Contributions are welcome when a proposed extension identifies its operator and
 observable, states its evidence class, proves the required bridge, and includes
 an independent falsification path. RNT-LIGHT is distributed under the
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE). Citation metadata is in
+[`CITATION.cff`](CITATION.cff); verification commands and evidence boundaries
+are documented under [`docs/`](docs/README.md).
