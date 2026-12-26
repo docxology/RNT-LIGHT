@@ -318,7 +318,7 @@
         },
         {
           "path": "README.md",
-          "sha256": "91f231d9aad584d40a79429d9fa4185d2f3a9f0db18ded28d73150e8b509e1f5"
+          "sha256": "431ca87037104fe7a7b55452a6f98603d018190ab667e05538b1f4ad16dac334"
         },
         {
           "path": "docs/PRIOR_ART.md",
@@ -432,7 +432,7 @@
       "evidence": [
         {
           "path": "README.md",
-          "sha256": "91f231d9aad584d40a79429d9fa4185d2f3a9f0db18ded28d73150e8b509e1f5"
+          "sha256": "431ca87037104fe7a7b55452a6f98603d018190ab667e05538b1f4ad16dac334"
         },
         {
           "path": "artifacts/star-response-benchmark-v1.json",

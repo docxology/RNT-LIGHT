@@ -1,0 +1,69 @@
+name: Python reference checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Python reference tests
+        # test_docs_claims and test_star_artifact replay the historical source
+        # commit 2e42383466e7dab1bc3e7435f5fb5dd62fabd6e7 recorded in artifact
+        # metadata; that commit is absent from this imported checkout history
+        # (pre-existing limitation documented in docs/verification.md).
+        run: >-
+          python -m unittest
+          tests/reference/test_provenance.py
+          tests/reference/test_release_integrity.py
+          tests/reference/test_static_analysis.py
+          tests/reference/test_response_jet.py
+          tests/reference/test_star_response.py
+          -v
+      - name: Audit Lean surface
+        run: python scripts/check_lean_surface.py
+      - name: Audit provenance
+        run: python scripts/check_provenance.py
+      - name: Check generated statistics
+        run: python scripts/generate_stats.py --check
+      - name: Validate manuscript sources
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("docs/manuscript")
+          text = (root / "config.yaml").read_text(encoding="utf-8")
+          files = []
+          in_files = False
+          for line in text.splitlines():
+              if line.strip() == "files:":
+                  in_files = True
+                  continue
+              if in_files:
+                  match = re.match(r"\s+-\s+(.+?)\s*$", line)
+                  if match:
+                      files.append(match.group(1).strip().strip("\"'"))
+                  elif line.strip() and not line.startswith(" "):
+                      break
+          assert files, "config.yaml must list manuscript files"
+          for rel in files:
+              path = root / rel
+              assert path.is_file() and path.stat().st_size > 0, rel
+          assert (root / "references.bib").stat().st_size > 0
+          print(f"manuscript sources OK: {len(files)} section(s)")
+          PY

@@ -1,0 +1,6 @@
+[project]
+name = "rnt-light"
+version = "0.1.0"
+description = "Exact mixed responses through proved computational reduction: Lean 4 formalization of the star-network center-compliance response family and its finite radial reduction."
+requires-python = ">=3.11"
+dependencies = []
