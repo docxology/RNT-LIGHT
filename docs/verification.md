@@ -3,7 +3,7 @@
 RNT-LIGHT is a Lean 4 project with an independent Python/C++ executable
 validation surface. Run commands from a clean checkout using Python 3.10+.
 
-## ## Lightweight deterministic checks (no Lean toolchain required)
+## Lightweight deterministic checks (no Lean toolchain required)
 
 ```bash
 python -m unittest \
@@ -21,9 +21,8 @@ These check source-level Lean proof-hole/axiom escapes, the identity-free
 provenance ledger, generated release statistics, and the reference response
 artifacts. The reference test modules run the deterministic Python response
 runner and the C++ smoke benchmark (requires a C++ compiler). `test_docs_claims.py`
-and `test_star_artifact.py` additionally replay the historical source commit
-recorded in artifact metadata; they fail on this imported checkout history for
-the same missing-commit reason documented below.
+and `test_star_artifact.py` also need the historical source commit described
+under [Historical replay](#historical-replay).
 
 ## Full Lean release gate
 
@@ -42,6 +41,11 @@ reference-test, surface, provenance, statistics, and documentation audits.
 `scripts/reproduce.py` pins Lean `v4.21.0-rc3` and Mathlib commit
 `48cebe313b2cc4203ff3f01ccaa171dc6197a528`.
 
+To run the static checks separately after installing the pinned tools, use
+`.venv/bin/python scripts/check_static_analysis.py`. The gate disables the
+Python wrapper’s update notice only for `pyright --version`. It requires the
+exact pinned version and fails on any analyzer warning or error.
+
 ## Manuscript and compliance checks
 
 ```bash
@@ -57,12 +61,23 @@ print("manuscript sources OK:", len(cfg["files"]))
 PY
 ```
 
-## Known environment limitation
+## Historical replay
 
-`scripts/check_docs.py` replays the historical source commit
-`2e42383466e7dab1bc3e7435f5fb5dd62fabd6e7` recorded in the star-response
-artifact metadata. The current docxology/RNT-LIGHT checkout history does not
-contain that commit, so `scripts/check_docs.py` refuses with
-`git provenance replay failed: cat-file -e ...` on this checkout before any
-documentation checks run. This is a pre-existing checkout-history limitation,
-not a documentation claim failure; the remaining lightweight checks above pass.
+The star-response validator checks that the exact commit recorded at capture
+is an ancestor of the checkout. Run these checks from a full clone.
+
+```bash
+source_commit=2e42383466e7dab1bc3e7435f5fb5dd62fabd6e7
+git cat-file -e "$source_commit^{commit}"
+git merge-base --is-ancestor "$source_commit" HEAD
+```
+
+The imported `main` history at `d90695e` contains the same source tree in
+`87d5f8c` but lacks the recorded ancestor. Fetching the object alone can
+satisfy the first check while the second still fails. This blocks the full
+reference suite and documentation audit even if the lightweight checks pass.
+
+```bash
+.venv/bin/python -m unittest discover -s tests/reference
+.venv/bin/python scripts/check_docs.py
+```

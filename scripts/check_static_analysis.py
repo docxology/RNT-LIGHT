@@ -114,6 +114,9 @@ def run_process(argv: Sequence[str]) -> subprocess.CompletedProcess[str]:
     environment = os.environ.copy()
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
     environment["PYTHONWARNINGS"] = "error"
+    if tuple(argv) == (str(VENV_BIN / "pyright"), "--version"):
+        # The Python wrapper otherwise appends a PyPI update notice to stdout.
+        environment["PYRIGHT_PYTHON_IGNORE_WARNINGS"] = "1"
     return subprocess.run(
         argv,
         cwd=ROOT,
