@@ -6,6 +6,11 @@ All notable changes to `RNT-LIGHT` are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep the pinned Pyright version check reproducible when a newer release
+  appears on PyPI. Analyzer warnings and version mismatches still fail the gate.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import pathlib
+import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -23,6 +26,34 @@ class StaticAnalysisMutationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="rnt-missing-analyzer-") as temporary:
             with self.assertRaises(STATIC.StaticAnalysisError):
                 STATIC.tool_path(pathlib.Path(temporary), "ruff")
+
+    def test_only_pyright_version_skips_the_wrapper_update_check(self) -> None:
+        key = "PYRIGHT_PYTHON_IGNORE_WARNINGS"
+        pyright = STATIC.VENV_BIN / "pyright"
+        with mock.patch.dict(os.environ, {key: "0"}):
+            with mock.patch.object(subprocess, "run") as run:
+                run.return_value = subprocess.CompletedProcess(
+                    [], 0, STATIC.EXPECTED_PYRIGHT_VERSION, ""
+                )
+                STATIC.require_exact_version(pyright, STATIC.EXPECTED_PYRIGHT_VERSION)
+                self.assertEqual(run.call_args.kwargs["env"][key], "1")
+                STATIC.run_process((str(pyright), "--outputjson"))
+                self.assertEqual(run.call_args.kwargs["env"][key], "0")
+                STATIC.run_process(("ruff", "--version"))
+                self.assertEqual(run.call_args.kwargs["env"][key], "0")
+            self.assertEqual(os.environ[key], "0")
+
+    def test_pyright_version_must_still_match_exactly(self) -> None:
+        pyright = STATIC.VENV_BIN / "pyright"
+        expected = STATIC.EXPECTED_PYRIGHT_VERSION
+        for output in ("pyright 0.0.0", expected + "\nunexpected output"):
+            with (
+                self.subTest(output=output),
+                mock.patch.object(subprocess, "run") as run,
+            ):
+                run.return_value = subprocess.CompletedProcess([], 0, output, "")
+                with self.assertRaises(STATIC.StaticAnalysisError):
+                    STATIC.require_exact_version(pyright, expected)
 
     def test_pyright_warning_is_a_failure(self) -> None:
         report = {

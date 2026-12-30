@@ -378,7 +378,7 @@
         },
         {
           "path": "scripts/check_static_analysis.py",
-          "sha256": "cd06028268ca2dd9b557438e019422156a63420cea63e17a158a4f95835d8caf"
+          "sha256": "9bc4d69a4c1c259ad8292d60f1663a59aa78039aa6c4122d50165f433e6372b7"
         },
         {
           "path": "scripts/generate_stats.py",
@@ -402,7 +402,7 @@
         },
         {
           "path": "tests/reference/test_static_analysis.py",
-          "sha256": "0de9f64943b23e39e4b7198e43d3a9afd328f123a2e8314ae2c65ef7c9668be5"
+          "sha256": "c8595f678f7efce293c69cd82abf709b7e036d273bbcfe716c7b46e8c63cb6e8"
         }
       ],
       "id": "release-evidence-contract",
